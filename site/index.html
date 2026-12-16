@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outfit Lab · TR4VELERZ</title>
+<meta name="description" content="Numidea outfit lab: browse six characters, rotate each look, build your own set across characters and reserve it for Drop 01.">
+<meta property="og:title" content="Outfit Lab · TR4VELERZ">
+<meta property="og:description" content="Pick a character, rotate the look, mix pieces across characters, reserve for Drop 01.">
+<meta property="og:image" content="a/188c41e54eeb45921bffae28535962b8.webp">
+<meta name="theme-color" content="#070607">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#efe8da;--ink:#070607;--wine:#8e1f33;--wine2:#b23a4e;--amber:#d98e2b;--panel:rgba(23,21,22,0.8);--line:#3a3634;--muted:#d4ccbe;--bc:'Barlow Condensed',sans-serif;--ms:'Marcellus SC',serif}
+body{margin:0;background:#070607}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tl{transform:perspective(1100px) rotateY(12deg);transform-origin:left center}.tr{transform:perspective(1100px) rotateY(-12deg);transform-origin:right center}
+.lab{font:700 14px/1.2 var(--bc);letter-spacing:.26em;color:var(--amber);text-transform:uppercase}
+.pn{background:var(--panel);border:1px solid #2e2b2a;backdrop-filter:blur(4px)}
+.sk{transform:skewX(-14deg)}.sk>span{display:inline-block;transform:skewX(14deg)}
+.btn{position:relative;overflow:hidden;background:var(--wine);border:0;color:var(--cream);font:800 19px var(--bc);letter-spacing:.2em;transition:background .2s,transform .1s}.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,rgba(239,232,218,.35),transparent);transform:skewX(-20deg);animation:sweep 2.8s ease-in-out infinite}.btn:hover{background:var(--wine2)}.btn:active{transform:scale(.97)}
+.gh{background:rgba(23,21,22,.8);border:1px solid #5a5450;color:var(--cream);font:700 16px var(--bc);letter-spacing:.16em;transition:border-color .2s,background .2s}.gh:hover{border-color:var(--amber);background:rgba(142,31,51,.25)}
+.cd{position:relative;overflow:hidden;transition:transform .25s}.cd::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#8e1f33 0 26%,rgba(142,31,51,.35) 26%,rgba(142,31,51,0) 60%);transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}.cd:hover::after,.cd:focus-visible::after,.cd.on::after{transform:none}.cd:hover{transform:translateY(-8px) scale(1.04)}.cd>*{position:relative;z-index:1}
+.row{transition:background .2s,border-color .2s}.row:hover{background:rgba(142,31,51,.18)!important}
+@keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
+@keyframes heroA{0%{opacity:0;transform:translateX(60px) scale(1.05);filter:brightness(3) blur(8px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes heroB{0%{opacity:0;transform:translateX(60px) scale(1.05);filter:brightness(3) blur(8px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes dust{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-95vh);opacity:0}}@keyframes fog{0%,100%{transform:translateX(-6%)}50%{transform:translateX(6%)}}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-8deg);opacity:0}60%{transform:scale(.95) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+@keyframes pop{0%{transform:translate(-50%,12px);opacity:0}12%,85%{transform:translate(-50%,0);opacity:1}100%{opacity:0}}
+@keyframes drawer{from{transform:translateY(30px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:1100px){.tl,.tr{transform:none}.cols{flex-direction:column!important;height:auto!important}.cols>*{width:auto!important;flex:none!important}.stagebox{height:600px!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media(max-width:760px){
+header{flex-wrap:wrap;height:auto!important;padding-bottom:6px!important;gap:8px!important}
+header>[role=status]{display:none}
+#app>div{overflow:clip!important}
+.cols>*:nth-child(2){order:-1}
+.stagebox{height:480px!important}
+header>div[style*="flex: 1"]{flex-basis:100%!important;height:0}
+nav[aria-label=Characters]{position:sticky!important;bottom:0;z-index:6!important;height:132px!important;padding:8px 12px 10px!important;overflow-x:auto;scroll-snap-type:x mandatory;background:rgba(7,6,7,.94);border-top:1px solid #2e2b2a}
+nav[aria-label=Characters]>div:first-child{display:none!important}
+nav[aria-label=Characters]>button{flex:0 0 112px!important;scroll-snap-align:start}
+}
+#app:empty::before{content:"LOADING THE LAB…";position:fixed;inset:0;display:grid;place-items:center;color:#d98e2b;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.3em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="dc-template">
+<div onMouseMove="{{onMove}}" style="min-height: 100vh; background: #070607; color: var(--cream); font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.45; position: relative; overflow: hidden">
+
+<div aria-hidden="true" style="position: absolute; inset: -40px; pointer-events: none; transform: {{px.bg}}; transition: background 0.8s; background: {{spot}}"></div>
+<svg aria-hidden="true" viewBox="-500 -500 1000 1000" style="position: absolute; left: 50%; top: 52%; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; pointer-events: none; opacity: 0.08; animation: spin 240s linear infinite">
+<g stroke="#efe8da" fill="none" stroke-width="1.2"><circle r="180"></circle><circle r="260" stroke-dasharray="2 10"></circle><circle r="420"></circle><path d="M0-500V500M-500 0H500M-354-354L354 354M-354 354L354-354M-191-462L191 462M-462-191L462 191M-191 462L191-462M-462 191L462-191"></path></g>
+</svg>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 6%; text-align: center; font-family: var(--ms); font-size: clamp(120px, 18vw, 290px); line-height: 1; letter-spacing: 0.04em; color: transparent; -webkit-text-stroke: 1px rgba(239,232,218,0.1); white-space: nowrap; pointer-events: none; transform: {{px.ghost}}">{{ghost}}</div>
+<div aria-hidden="true" style="position: absolute; left: -10%; right: -10%; bottom: 0; height: 45%; pointer-events: none; background: radial-gradient(60% 50% at 30% 80%, rgba(239,232,218,0.07), transparent 70%), radial-gradient(50% 40% at 75% 90%, rgba(142,31,51,0.12), transparent 70%); filter: blur(20px); animation: fog 22s ease-in-out infinite"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; overflow: hidden">
+<sc-for list="{{dust}}" as="p" hint-placeholder-count="0"><span style="position: absolute; left: {{p.l}}; bottom: -10px; width: {{p.s}}; height: {{p.s}}; border-radius: 50%; background: #efd9b0; animation: dust {{p.d}} linear {{p.dl}} infinite"></span></sc-for>
+</div>
+<svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.09; mix-blend-mode: overlay"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#gr)"></rect></svg>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,0.85) 100%)"></div>
+<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); pointer-events: none"><g stroke="#d98e2b" fill="none" opacity="0.55"><path d="M0 6V0H6M94 0H100V6M100 94V100H94M6 100H0V94" vector-effect="non-scaling-stroke" stroke-width="1.5"></path></g></svg>
+
+<!-- HUD -->
+<header style="position: relative; z-index: 3; display: flex; align-items: center; gap: 18px; padding: 18px clamp(18px, 3vw, 40px) 0; height: 70px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><path d="M15 1L29 15L15 29L1 15Z" fill="none" stroke="#d98e2b" stroke-width="1.5"></path><path d="M15 7L23 15L15 23L7 15Z" fill="#8e1f33"></path></svg>
+<div><div style="font-family: var(--ms); font-size: 24px; letter-spacing: 0.2em; line-height: 1">TR4VELERZ</div><div style="font: 700 13px var(--bc); letter-spacing: 0.24em; color: var(--amber)">NUMIDEA OUTFIT LAB · PRE-ORDER</div></div>
+</div>
+<div style="flex: 1"></div>
+<div role="status" style="white-space: nowrap; font: 600 16px var(--bc); letter-spacing: 0.16em; color: var(--muted)">{{hudHint}}</div>
+<button class="gh sk" data-a="setbtn" onClick="{{openSet}}" aria-label="My custom set, {{setCount}} of 5 slots filled" style="padding: 8px 16px; min-height: 44px"><span>MY SET <b style="color: var(--amber)">{{setCount}}/5</b></span></button>
+<button data-a="bag" onClick="{{openBag}}" aria-label="Bag, {{bagCount}} items, {{bagTotal}}" style="background: rgba(142,31,51,0.3); border: 1px solid var(--wine2); min-height: 44px; padding: 6px 16px; display: flex; align-items: center; gap: 10px; font: 800 19px var(--bc); letter-spacing: 0.08em"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M9 1L17 9L9 17L1 9Z" fill="#8e1f33" stroke="#d98e2b" stroke-width="1.4"></path></svg>{{bagCount}} · {{bagTotal}}</button>
+<button class="gh" onClick="{{toggleSound}}" aria-pressed="{{soundOn}}" style="padding: 8px 14px; min-height: 44px; font-size: 14px">{{soundLabel}}</button>
+</header>
+
+<!-- MAIN COLUMNS -->
+<div class="cols" style="position: relative; z-index: 2; display: flex; gap: 22px; padding: 12px clamp(18px, 3vw, 40px) 0; height: calc(100vh - 70px - 168px); min-height: 580px; box-sizing: border-box">
+
+<!-- LEFT: character + vibe + variations -->
+<section class="tl" aria-label="Character" style="width: 360px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 14px; overflow: auto; padding: 8px 4px">
+<div class="lab">CHAPTER {{cur.ch}} · {{cur.lookUp}}</div>
+<div>
+<h1 data-a="name" data-v="{{cur.name}}" style="margin: 0; font-family: var(--ms); font-weight: 400; font-size: clamp(48px, 4.4vw, 68px); line-height: 0.95; text-shadow: 0 0 34px {{glow}}">{{cur.name}}</h1>
+<div style="font: 600 19px var(--bc); letter-spacing: 0.18em; color: var(--muted); margin-top: 4px">{{cur.codeUp}}</div>
+</div>
+<p style="margin: 0; font-size: 19px; font-style: italic; color: #f3ecdf">“{{cur.quote}}”</p>
+<div class="pn" style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div class="lab" style="font-size: 13px">VIBE</div>
+<div style="font-size: 17px; color: var(--cream)">{{cur.vibe}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{cur.tags}}" as="tg" hint-placeholder-count="3"><span class="sk" style="border: 1px solid #6a635e; padding: 3px 10px; font: 700 13px var(--bc); letter-spacing: 0.14em"><span>{{tg}}</span></span></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 92px minmax(0, 1fr) 24px; gap: 10px; align-items: center; font: 600 15px var(--bc); letter-spacing: 0.12em">
+<span style="color: var(--muted)">{{s.k}}</span><span style="display: flex; gap: 2px"><sc-for list="{{s.seg}}" as="g" hint-placeholder-count="10"><span data-a="seg" style="flex: 1; height: 11px; transform: skewX(-20deg); background: {{g.c}}"></span></sc-for></span><b style="text-align: right; font-size: 17px">{{s.v}}</b>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{cur.open}}" hint-placeholder-val="{{ true }}">
+<div>
+<div class="lab" style="font-size: 13px; margin-bottom: 8px">VARIATIONS</div>
+<div role="radiogroup" aria-label="Colourway" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{vars}}" as="vr" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{vr.on}}" onClick="{{vr.pick}}" class="sk" style="background: {{vr.bg}}; border: 1px solid {{vr.bd}}; box-shadow: {{vr.sh}}; padding: 8px 6px; min-height: 58px"><span style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<span aria-hidden="true" style="width: 30px; height: 14px; background: {{vr.sw}}; border: 1px solid #efe8da"></span>
+<span style="font: 700 14px var(--bc); letter-spacing: 0.14em">{{vr.label}}</span>
+</span></button>
+</sc-for>
+</div>
+<div style="font-size: 14px; color: var(--muted); margin-top: 8px">{{varNote}}</div>
+</div>
+</sc-if>
+</section>
+
+<!-- CENTER: stage -->
+<section class="stagebox" aria-label="Character stage" style="flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column">
+<div onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerLeave="{{dragEnd}}" style="flex: 1; position: relative; touch-action: none; cursor: {{cursor}}; user-select: none">
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: 1%; width: 62%; height: 70px; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 50%, {{glow}}, transparent 70%); filter: blur(10px)"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: 2%; width: 320px; height: 60px; margin-left: -160px; border: 1px solid rgba(217,142,43,0.5); border-radius: 50%; box-shadow: 0 0 30px rgba(142,31,51,0.5) inset"></div>
+<div style="position: absolute; inset: 0; transform: {{px.char}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2%">
+<div style="position: relative; height: 100%; aspect-ratio: 448 / 800; animation: {{heroAnim}} 0.6s cubic-bezier(.2,.8,.2,1) both">
+<sc-for list="{{frames}}" as="fr" hint-placeholder-count="6">
+<img src="{{fr.src}}" alt="{{fr.alt}}" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: {{fr.o}}; filter: {{imgFilter}}; pointer-events: none">
+</sc-for>
+<sc-if value="{{cur.locked}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 50%; top: 40%; margin-left: -110px; width: 220px; text-align: center; border: 2px solid var(--amber); color: var(--amber); background: rgba(7,6,7,0.75); padding: 8px 0; font: 800 26px var(--bc); letter-spacing: 0.3em; animation: stamp 0.5s both">IN THE LAB</div></sc-if>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 6px; top: 4px; font: 700 15px var(--bc); letter-spacing: 0.22em; color: var(--muted)">VIEW <b style="color: var(--amber); font-size: 18px">{{angle}}</b></div>
+<div aria-hidden="true" style="position: absolute; right: 6px; top: 8px; display: flex; gap: 5px"><sc-for list="{{pips}}" as="p" hint-placeholder-count="6"><span style="width: 16px; height: 6px; transform: skewX(-20deg); background: {{p.c}}"></span></sc-for></div>
+</div>
+<div style="display: flex; justify-content: center; align-items: center; gap: 10px; padding: 8px 0 10px">
+<button class="gh sk" onClick="{{rotL}}" aria-disabled="{{noRot}}" aria-label="Rotate left one frame" style="width: 56px; min-height: 46px; font-size: 20px; opacity: {{rotOp}}"><span>◂</span></button>
+<button class="gh sk" onClick="{{toggleSpin}}" aria-disabled="{{noRot}}" aria-pressed="{{spinOn}}" style="padding: 0 20px; min-height: 46px; opacity: {{rotOp}}"><span>{{spinLabel}}</span></button>
+<button class="gh sk" onClick="{{rotR}}" aria-disabled="{{noRot}}" aria-label="Rotate right one frame" style="width: 56px; min-height: 46px; font-size: 20px; opacity: {{rotOp}}"><span>▸</span></button>
+<span style="font: 600 15px var(--bc); letter-spacing: 0.16em; color: var(--muted); margin-left: 8px">DRAG · ← → · A D</span>
+</div>
+</section>
+
+<!-- RIGHT: set pieces -->
+<section class="tr" aria-label="Set pieces" style="width: 380px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow: auto; padding: 8px 4px">
+<sc-if value="{{cur.open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><div class="lab">THE SET · {{cur.varUp}}</div><div style="font: 600 15px var(--bc); letter-spacing: 0.14em; color: var(--muted)">{{cur.count}} PIECES</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+<div class="row pn" data-a="st" style="display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; align-items: center; border-color: {{it.bd}}; padding: 9px 9px 9px 12px">
+<span style="font: 800 13px var(--bc); letter-spacing: 0.18em; color: {{it.slotC}}">{{it.slot}}</span>
+<span style="min-width: 0"><span style="display: block; font: 600 16px/1.2 Inter, sans-serif">{{it.n}}</span><span style="display: block; font-size: 14px; color: var(--muted)">{{it.m}} · <b style="color: var(--amber)">{{it.pt}}</b></span></span>
+<button class="gh sk" onClick="{{it.toggle}}" aria-pressed="{{it.inSet}}" aria-label="{{it.aria}}" style="min-width: 82px; min-height: 42px; padding: 0 10px; background: {{it.btnBg}}; font-size: 14px"><span>{{it.btn}}</span></button>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<div class="lab" style="font-size: 13px">SIZE</div>
+<div role="radiogroup" aria-label="Size" style="display: flex; gap: 4px; flex: 1"><sc-for list="{{sizes}}" as="z" hint-placeholder-count="5"><button role="radio" aria-checked="{{z.on}}" onClick="{{z.pick}}" class="sk" style="flex: 1; min-height: 40px; background: {{z.bg}}; color: {{z.fg}}; border: 1px solid {{z.bd}}; font: 700 16px var(--bc); letter-spacing: 0.1em"><span>{{z.label}}</span></button></sc-for></div>
+</div>
+<div class="pn" style="display: flex; flex-direction: column; gap: 10px; padding: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 700 16px var(--bc); letter-spacing: 0.16em; color: var(--muted)">FULL SET <s>{{cur.fullWas}}</s></span><b data-a="count" data-v="{{cur.fullNow}}" style="font: 800 30px var(--bc); color: var(--cream)">{{cur.fullNow}}</b></div>
+<button class="btn" onClick="{{buyFull}}" style="padding: 16px; min-height: 56px">PRE-ORDER FULL SET · −10%</button>
+<button class="gh" onClick="{{loadSet}}" style="padding: 11px; min-height: 46px">LOAD INTO MY SET</button>
+<div style="font-size: 14px; color: var(--muted)">Or hit +SET on single pieces and mix them with other characters.</div>
+</div>
+</sc-if>
+<sc-if value="{{cur.locked}}" hint-placeholder-val="{{ false }}">
+<div class="lab">LOCKED CHARACTER</div>
+<div style="font-size: 18px">The canon cream coat. It only exists as ink for now. Join the list and we unlock it when the first run is cut.</div>
+<button onClick="{{joinLab}}" style="background: none; border: 1px dashed var(--amber); color: var(--amber); padding: 16px; min-height: 54px; font: 700 17px var(--bc); letter-spacing: 0.18em">{{labLabel}}</button>
+</sc-if>
+</section>
+</div>
+
+<!-- BOTTOM: character select -->
+<nav aria-label="Characters" style="position: relative; z-index: 2; height: 168px; box-sizing: border-box; padding: 10px clamp(18px, 3vw, 40px) 22px; display: flex; gap: 10px; align-items: stretch">
+<div style="display: flex; flex-direction: column; justify-content: center; width: 112px; flex: none"><div class="lab">SELECT</div><div style="font: 600 15px var(--bc); letter-spacing: 0.14em; color: var(--muted)">KEYS 1–7</div></div>
+<sc-for list="{{roster}}" as="r" hint-placeholder-count="7">
+<button class="cd {{r.cls}}" data-a="card" onClick="{{r.pick}}" onMouseEnter="{{r.hover}}" aria-pressed="{{r.on}}" aria-label="{{r.aria}}" style="flex: 1; min-width: 0; padding: 0; background: linear-gradient(180deg, #221f20, #121011); border: 1px solid {{r.bd}}; box-shadow: {{r.sh}}; clip-path: polygon(10% 0, 100% 0, 100% 86%, 90% 100%, 0 100%, 0 14%); display: flex; align-items: flex-end; overflow: hidden">
+<img src="{{r.img}}" alt="" style="position: absolute; left: 50%; top: -2px; width: 76%; margin-left: -38%; filter: {{r.filter}}">
+<span style="position: relative; width: 100%; text-align: left; padding: 4px 12px 8px; background: linear-gradient(transparent, rgba(7,6,7,0.92) 40%)">
+<span style="display: block; font: 700 12px var(--bc); letter-spacing: 0.2em; color: {{r.numC}}">{{r.num}}</span>
+<span style="display: block; font-family: var(--ms); font-size: 20px; line-height: 1.05">{{r.name}}</span>
+<span style="display: block; font: 600 13px var(--bc); letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.vibe}}</span>
+</span>
+<span aria-hidden="true" style="position: absolute; right: 10px; top: 8px; font: 800 11px var(--bc); letter-spacing: 0.14em; color: var(--ink); background: {{r.tagBg}}; padding: 1px 6px">{{r.tag}}</span>
+</button>
+</sc-for>
+</nav>
+
+<!-- MY SET (builder) -->
+<sc-if value="{{showSet}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 10; background: rgba(7,6,7,0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center" onClick="{{closeAll}}">
+<div role="dialog" aria-label="My custom set" onClick="{{stop}}" style="width: min(960px, 94vw); max-height: 86vh; overflow: auto; padding: 24px; background: linear-gradient(180deg, #1a1718, #0d0b0c); border: 1px solid #2e2b2a; border-top: 3px solid var(--wine); animation: drawer 0.3s cubic-bezier(.2,.8,.2,1) both">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px"><div><div class="lab">MY SET · {{setCount}}/5 SLOTS</div><div style="font-family: var(--ms); font-size: 34px; line-height: 1.1">Your custom loadout</div></div><button class="gh" onClick="{{closeAll}}" style="padding: 8px 14px; min-height: 42px">CLOSE ✕</button></div>
+<div style="display: flex; gap: 18px; align-items: stretch">
+<div style="width: 200px; flex: none; display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; flex: 1; min-height: 340px; background: radial-gradient(60% 50% at 50% 60%, rgba(142,31,51,0.35), transparent 75%), #0d0b0c; border: 1px solid #2e2b2a; overflow: hidden">
+<sc-if value="{{mixHas}}" hint-placeholder-val="{{ false }}"><img src="{{mixImg}}" alt="Dressed preview of your mixed set" style="position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; filter: drop-shadow(0 0 24px rgba(142,31,51,0.6)); animation: heroA 0.6s cubic-bezier(.2,.8,.2,1) both"></sc-if>
+<sc-if value="{{mixNone}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; text-align: center"><svg aria-hidden="true" width="60" height="140" viewBox="0 0 60 140" fill="none" stroke="#5a5450" stroke-dasharray="4 4"><ellipse cx="30" cy="14" rx="10" ry="12"></ellipse><path d="M12 32h36l6 50H6zM14 82l4 54M46 82l-4 54"></path></svg><span style="font: 700 13px var(--bc); letter-spacing: 0.16em; color: var(--muted)">{{mixMsg}}</span></div></sc-if>
+</div>
+<div style="font: 700 12px var(--bc); letter-spacing: 0.18em; color: var(--amber)">{{mixTag}}</div>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{slots}}" as="sl" hint-placeholder-count="5">
+<div class="pn" style="display: grid; grid-template-columns: 74px 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; border-color: {{sl.bd}}; padding: 8px 12px; min-height: 74px">
+<span style="font: 800 14px var(--bc); letter-spacing: 0.2em; color: {{sl.c}}">{{sl.slot}}</span>
+<span style="width: 44px; height: 56px; overflow: hidden; background: #121011; display: block"><img src="{{sl.img}}" alt="" style="width: 100%; display: {{sl.imgD}}"></span>
+<span><span style="display: block; font: 600 17px Inter, sans-serif">{{sl.n}}</span><span style="display: block; font-size: 14px; color: var(--muted)">{{sl.meta}}</span></span>
+<span style="display: flex; gap: 10px; align-items: center"><b style="font: 800 20px var(--bc)">{{sl.pt}}</b><button class="gh" onClick="{{sl.remove}}" aria-disabled="{{sl.empty}}" aria-label="Clear {{sl.slot}} slot" style="width: 42px; min-height: 42px">✕</button></span>
+</div>
+</sc-for>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px"><span style="font: 700 13px var(--bc); letter-spacing: 0.18em; color: var(--muted)">TRY A MIXED LOOK</span><sc-for list="{{mixes}}" as="mx" hint-placeholder-count="3"><button class="gh sk" onClick="{{mx.load}}" style="padding: 6px 12px; min-height: 38px; font-size: 13px"><span>{{mx.name}}</span></button></sc-for></div>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 12px; flex-wrap: wrap">
+<div><div style="font: 700 15px var(--bc); letter-spacing: 0.18em; color: var(--amber)">{{mixNote}}</div><div style="font: 800 28px var(--bc); letter-spacing: 0.06em">TOTAL {{setTotal}} · SIZE {{sizeNow}}</div></div>
+<button class="btn" onClick="{{setToBag}}" aria-disabled="{{setEmpty}}" style="padding: 16px 22px; min-height: 56px">PRE-ORDER MY SET</button>
+</div>
+<div style="font-size: 14px; color: var(--muted); margin-top: 10px">Dressed previews are rendered per combination. Three are rendered in this prototype; others show the loadout list until rendered.</div>
+</div>
+</div>
+</sc-if>
+
+<!-- BAG / checkout -->
+<sc-if value="{{showBag}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 10; background: rgba(7,6,7,0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center" onClick="{{closeAll}}">
+<div role="dialog" aria-label="Bag and pre-order" onClick="{{stop}}" style="width: min(620px, 92vw); max-height: 86vh; overflow: auto; padding: 24px; background: linear-gradient(180deg, #1a1718, #0d0b0c); border: 1px solid #2e2b2a; border-top: 3px solid var(--wine); animation: drawer 0.3s cubic-bezier(.2,.8,.2,1) both">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px"><div><div class="lab">BAG · {{bagCount}} ITEMS</div><div style="font-family: var(--ms); font-size: 34px; line-height: 1.1">Pre-order</div></div><button class="gh" onClick="{{closeAll}}" style="padding: 8px 14px; min-height: 42px">CLOSE ✕</button></div>
+<sc-if value="{{bagEmpty}}" hint-placeholder-val="{{ false }}"><div style="font-size: 18px; color: var(--muted); padding: 20px 0">Your bag is empty. Pre-order a full set or build your own.</div></sc-if>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{bagLines}}" as="b" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; border-bottom: 1px solid #2e2b2a; padding: 10px 0">
+<span><span style="display: block; font: 600 17px Inter, sans-serif">{{b.n}}</span><span style="display: block; font-size: 14px; color: var(--muted)">{{b.meta}}</span></span>
+<b style="font: 800 20px var(--bc)">{{b.pt}}</b>
+<button class="gh" onClick="{{b.remove}}" aria-label="Remove {{b.n}}" style="width: 42px; min-height: 42px">✕</button>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font: 800 26px var(--bc); letter-spacing: 0.08em; margin: 16px 0">SUBTOTAL <span>{{bagTotal}}</span></div>
+<sc-if value="{{notOrdered}}" hint-placeholder-val="{{ true }}">
+<label style="display: block; font: 700 14px var(--bc); letter-spacing: 0.18em; color: var(--muted); margin-bottom: 6px" for="em">EMAIL FOR YOUR RESERVATION</label>
+<input id="em" type="email" autocomplete="email" placeholder="you@example.com" style="width: 100%; box-sizing: border-box; background: #121011; color: var(--cream); border: 1px solid #5a5450; padding: 13px; font: 17px Inter, sans-serif; margin-bottom: 12px">
+<button class="btn" onClick="{{placeOrder}}" aria-busy="{{sending}}" style="width: 100%; padding: 18px; min-height: 58px">{{confirmLabel}}</button>
+<div style="font-size: 14px; color: var(--muted); margin-top: 8px">No payment today. This reserves your pieces; we email you to confirm final price, size and payment before Drop 01 ships (date TBC).</div>
+</sc-if>
+<sc-if value="{{ordered}}" hint-placeholder-val="{{ false }}">
+<div style="text-align: center; padding: 14px 0"><div style="display: inline-block; border: 2px solid var(--amber); color: var(--amber); padding: 10px 24px; font: 800 26px var(--bc); letter-spacing: 0.3em; animation: stamp 0.5s both">RESERVED</div><div style="font-size: 17px; color: var(--muted); margin-top: 12px">Reservation {{orderRef}} saved. We email you to confirm before anything is charged.</div><button class="gh" onClick="{{resetAll}}" style="margin-top: 12px; padding: 10px 16px; min-height: 44px">NEW RUN</button></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" aria-live="polite" style="position: fixed; left: 50%; bottom: 190px; z-index: 12; background: rgba(7,6,7,0.92); color: var(--cream); border: 1px solid var(--amber); border-left: 4px solid var(--wine); padding: 12px 20px; font: 700 16px var(--bc); letter-spacing: 0.18em; animation: pop 2s both; white-space: nowrap">{{toast}}</div></sc-if>
+<div data-a="fly" aria-hidden="true" style="position: fixed; left: 0; top: 0; width: 18px; height: 18px; z-index: 13; pointer-events: none; opacity: 0; background: var(--amber); box-shadow: 0 0 24px #d98e2b, 0 0 60px rgba(142,31,51,0.9)"></div>
+</div>
+
+</template>
+<noscript><p style="color:#efe8da;padding:24px;font-family:sans-serif">The outfit lab needs JavaScript.</p></noscript>
+<script src="js/preact.min.js"></script>
+<script src="js/anime.umd.min.js"></script>
+<script src="js/runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+data() {
+  if (this._d) return this._d;
+  const AS = {"bn_0":"188c41e54eeb45921bffae28535962b8","bn_120":"56e3f9e44c5765a68040b93be0b3a6f0","bn_180":"e22193f789e442208073786656b5ca87","bn_240":"705971c19b5bc5fdc4dce970650c5d37","bn_300":"991523ee4b6dc1a05c65b4631dbf5f3c","bn_60":"c5033d5d074493c39cfac375bf891eb6","bn_v1":"698baec0dc00d692728730a5af82d2d5","bn_v2":"03a14e0ce55808b7acc1af4de72408d3","cp_0":"7b6b5afebe765d99413f747a13db98e5","cp_120":"786b69b31028496d9db98afeaa863f20","cp_180":"909506fd2e604c3c5fe0fb5d5f11134c","cp_240":"453e7d72724c1499e85d68d94711cebe","cp_300":"f586e62557af07f4150977b52f99be72","cp_60":"688d266b58cf29119e3fb0e6f63c97c7","cp_v1":"915dd78095a1525930af7cae89163761","cp_v2":"a591a1d91675e8bb8298fe5f74e226f1","dc_0":"94568c181d1a963b39175b24243d55a3","dc_120":"258f7bffa60fc761f60ab61e4a14abcd","dc_180":"dd3a85e2742db7ef4995e18df0dcfa3c","dc_240":"98577c4f02d6378837e3b721bbfe9276","dc_300":"9278e2894ee738a1c34b766c62732b7d","dc_60":"6b4a6304f3e824bdc10dfe7e582a6ef2","dc_v1":"14170b5f1f6fa459f10ade4bc871d3ef","dc_v2":"6b687f01eb02f93afdba293d25e7b54e","fo_0":"f70cfd1e271990c3c9ed7bebb243e16f","fo_120":"7621c9eb1963e65038b997c994d455da","fo_180":"c01390021f54bb0e74d35e96271e99b8","fo_240":"9e22d41158fc68b4ac11e2955831a671","fo_300":"3fc685487b2cb0da189b2ab4f6774c67","fo_60":"1a2d2898286cb3c294e45612b2b0362f","fo_v1":"ff52e6144d1aa6ebf0439cbb817a17b1","fo_v2":"af52e2b54bd95373fafa34fb3c1b7424","ln_0":"bbd10fbea0056974f74af185efff9c52","ln_120":"4b8755c10bd744bffa3101c87017307f","ln_180":"b8df6a5f803b40e40e81d082f92e9f5e","ln_240":"6c6a6bc413add53f0259376909083938","ln_300":"1648e2c19a5d29e82700f7a59f0e1091","ln_60":"71756099f98d5fa47db099c713335bc2","ln_v1":"dc5eecbfc78c2d1a63b51f9b4ef0961b","ln_v2":"1156a2638383d39b32017b595426a2c5","rs_0":"bb216d8e8708dbdb0cae985c6d90b6c9","rs_120":"e30f8202a1ec9ed127f0706dcb71615c","rs_180":"4091c42dae7b7b581c7ac1fd9422d1ba","rs_240":"f4e1d820df21236a7d3ccaa072d07839","rs_300":"e337cc7d93bb2d4d7b2d46894ab65e80","rs_60":"f8500b58784595c70840ce55dfa53a93","rs_v1":"f67adee2d52d5f7e0f33aae40c49368d","rs_v2":"57347c157f26c05a7649d5bf4e057afd"};
+  const B = id => 'a/' + id + '.webp';
+  const fr = k => [0, 60, 120, 180, 240, 300].map(a => B(AS[k + '_' + a]));
+  const vr = k => [B(AS[k + '_0']), B(AS[k + '_v1']), B(AS[k + '_v2'])];
+  const I = (slot, n, m, p) => ({ slot, n, m: Array.isArray(m) ? m : [m, m, m], p });
+  this._d = [
+  { id: 'fo', ch: 'I', name: 'Idir', code: 'the Surveyor', look: 'Field Olive', quote: 'Map it on foot or don’t map it.', vibe: 'Rain-ready field kit for long walks with no plan.', tags: ['FIELD', 'WEATHERPROOF', 'LAYERED'], tag: 'NEW', spot: '120,130,60',
+    stats: [['WARMTH', 7], ['WEATHER', 9], ['MOBILITY', 6], ['FORMAL', 3]], frames: fr('fo'), vimg: vr('fo'),
+    vars: [['OLIVE', '#5b6136'], ['GRAPHITE', '#3a3c3a'], ['SAND', '#c9b48a']],
+    items: [I('OUTER', 'Waxed hooded parka', ['Olive, burgundy lining', 'Graphite, burgundy lining', 'Sand, burgundy lining'], 320), I('TOP', 'Rib roll-neck', 'Black', 85), I('BOTTOM', 'Strapped cargo trouser', ['Black twill', 'Black twill', 'Olive twill'], 140), I('FEET', 'Lug-sole boot', 'Black, cream collar', 210), I('ACC', 'Canvas crossbody', 'Olive', 60)] },
+  { id: 'bn', ch: 'II', name: 'Nour', code: 'the Night Editor', look: 'Burgundy Night', quote: 'The cut is the headline.', vibe: 'After-hours statement coat, raw-edge denim, a little noise.', tags: ['NIGHT', 'RAW-EDGE', 'STATEMENT'], tag: '', spot: '178,58,78',
+    stats: [['WARMTH', 5], ['WEATHER', 4], ['MOBILITY', 7], ['FORMAL', 5]], frames: fr('bn'), vimg: vr('bn'),
+    vars: [['BURGUNDY', '#7a2233'], ['OLIVE', '#4f5530'], ['BLACK', '#1e1d1f']],
+    items: [I('OUTER', 'Coach coat, sleeve blocks', ['Burgundy, cream blocks', 'Olive, cream blocks', 'Black, burgundy blocks'], 280), I('TOP', 'Rib roll-neck', 'Black', 85), I('BOTTOM', 'Frayed-seam wide denim', 'Washed black', 160), I('FEET', 'Chunky derby', 'Black leather', 190), I('ACC', 'Amber chain', 'Brass, amber', 45)] },
+  { id: 'cp', ch: 'III', name: 'Yanis', code: 'the Closer', look: 'Client Pitch', quote: 'Walk in like the deal is done.', vibe: 'Soft tailoring that survives a pitch and a gig the same day.', tags: ['TAILORED', 'DAY-TO-NIGHT'], tag: 'START', spot: '210,200,180',
+    stats: [['WARMTH', 4], ['WEATHER', 3], ['MOBILITY', 6], ['FORMAL', 9]], frames: fr('cp'), vimg: vr('cp'),
+    vars: [['CREAM', '#e8dfcc'], ['GRAPHITE', '#46464a'], ['BURGUNDY', '#6e1f2c']],
+    items: [I('OUTER', 'Oversized blazer', ['Cream, burgundy lining', 'Graphite, burgundy lining', 'Burgundy'], 300), I('TOP', 'Mock-neck knit', 'Black', 90), I('BOTTOM', 'Pleated wide trouser', ['Graphite', 'Cream', 'Graphite'], 150), I('FEET', 'Lug loafer', 'Black leather', 220), I('ACC', 'Ring pendant', 'Brass', 45)] },
+  { id: 'dc', ch: 'IV', name: 'Tiziri', code: 'the Summit', look: 'Djurdjura Cold', quote: 'Cold is just altitude.', vibe: 'Calf-length warmth for the first snow line and the commute.', tags: ['INSULATED', 'LONG-LINE', 'WINTER'], tag: 'PRE', spot: '120,145,185',
+    stats: [['WARMTH', 10], ['WEATHER', 8], ['MOBILITY', 4], ['FORMAL', 4]], frames: fr('dc'), vimg: vr('dc'),
+    vars: [['CREAM', '#e6ddc8'], ['GRAPHITE', '#4a4a4c'], ['OLIVE', '#4f5732']],
+    items: [I('OUTER', 'Long baffle puffer', ['Cream, burgundy hood', 'Graphite, burgundy hood', 'Olive, burgundy hood'], 360), I('ACC', 'Mohair scarf', ['Olive', 'Amber', 'Cream'], 85), I('BOTTOM', 'Wool flannel trouser', 'Charcoal', 150), I('FEET', 'Lug hiking boot', 'Cream, black', 210)] },
+  { id: 'rs', ch: 'V', name: 'Massi', code: 'the Lookout', look: 'Rooftop Sunset', quote: 'Best view is the one you climb to.', vibe: 'Light utility layers for warm evenings up high.', tags: ['UTILITY', 'WARM-WEATHER', 'ENTRY'], tag: '', spot: '217,142,43',
+    stats: [['WARMTH', 4], ['WEATHER', 4], ['MOBILITY', 9], ['FORMAL', 3]], frames: fr('rs'), vimg: vr('rs'),
+    vars: [['AMBER', '#d98e2b'], ['OLIVE', '#56602f'], ['BURGUNDY', '#7a2233']],
+    items: [I('OUTER', 'Quilted vest', ['Amber', 'Olive', 'Burgundy'], 190), I('TOP', 'Poplin overshirt', 'Cream', 95), I('BOTTOM', 'Cargo trouser', ['Olive', 'Graphite', 'Cream'], 140), I('FEET', 'Trail runner', 'Cream, burgundy', 160), I('ACC', 'Webbing sling', 'Olive', 40)] },
+  { id: 'ln', ch: 'VI', name: 'Amar', code: 'the Night Shift', look: 'Lo-fi Night', quote: 'Headphones on, city off.', vibe: 'Heavy fleece basics for coding till sunrise.', tags: ['BASICS', 'SOFT', 'ENTRY'], tag: '', spot: '120,122,140',
+    stats: [['WARMTH', 6], ['WEATHER', 2], ['MOBILITY', 8], ['FORMAL', 1]], frames: fr('ln'), vimg: vr('ln'),
+    vars: [['GRAPHITE', '#4b4b4e'], ['CREAM', '#e3dccb'], ['OLIVE', '#4c5530']],
+    items: [I('TOP', 'Heavy fleece hoodie', ['Graphite, burgundy cords', 'Cream, burgundy cords', 'Olive, amber cords'], 110), I('BOTTOM', 'Fleece sweatpant', ['Graphite, burgundy cuffs', 'Cream, burgundy cuffs', 'Olive, amber cuffs'], 95), I('ACC', 'Rib crew socks', 'Cream', 20), I('FEET', 'Moulded slides', 'Graphite', 60)] },
+  { id: 'lz', ch: '0', name: 'Look Zero', code: 'the Canon', look: 'Locked', quote: 'The coat that started the story.', vibe: 'The canon cream coat. Exists only as ink.', tags: ['CANON', 'LAB'], tag: 'LAB', spot: '142,31,51', locked: true,
+    stats: [['WARMTH', 0], ['WEATHER', 0], ['MOBILITY', 0], ['FORMAL', 0]], frames: [B('00e712fe266d7c1f4f7c7f65b104cf77')], vimg: [B('00e712fe266d7c1f4f7c7f65b104cf77')], vars: [], items: [] }
+  ];
+  this._dust = Array.from({ length: 22 }, (_, i) => ({ l: ((i * 37) % 100) + '%', s: (1 + (i % 3)) + 'px', d: (14 + (i * 7) % 16) + 's', dl: (-(i * 1.7)).toFixed(1) + 's' }));
+  return this._d;
+}
+st() { return Object.assign({ mx: 0, my: 0, cid: 'fo', v: 0, f: 0, spin: true, size: 'M', set: {}, bag: [], panel: '', ordered: false, toast: '', sound: false, hk: 0, lab: false }, this.state || {}); }
+cur() { const L = this.data(); return L.find(l => l.id === this.st().cid) || L[0]; }
+componentDidMount() {
+  this._kd = e => {
+    const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return;
+    const s = this.st(); const L = this.data();
+    if (e.key === 'Escape' && s.panel) { this.setState({ panel: '' }); return; }
+    if (s.panel) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); this.rot(-1); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); this.rot(1); }
+    else if (/^[1-7]$/.test(e.key)) { this.pick(L[+e.key - 1].id); }
+  };
+  document.addEventListener('keydown', this._kd);
+  this._iv = setInterval(() => { const s = this.st(); if (!s.spin || s.panel || s.v !== 0 || this.cur().locked) return; this.setState({ f: (s.f + 1) % 6 }); }, 200);
+  setTimeout(() => { try { this.enterFx(); } catch (x) {} }, 250);
+}
+componentWillUnmount() { document.removeEventListener('keydown', this._kd); clearInterval(this._iv); clearTimeout(this._tt); }
+componentDidUpdate(pp, ps) { const s = this.st(); ps = ps || {}; if ((ps.hk || 0) !== s.hk) { try { this.enterFx(); } catch (x) {} } }
+A() { const A = window.anime; if (!A || !A.animate) return null; try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null; } catch (e) {} return A; }
+q(sel) { return Array.from(document.querySelectorAll(sel)); }
+enterFx() {
+  const A = this.A(); if (!A) return;
+  const rows = this.q('[data-a="st"]');
+  if (rows.length) A.animate(rows, { opacity: [0, 1], translateX: [32, 0], duration: 420, delay: A.stagger(50, { start: 80 }), ease: 'outExpo', onComplete: () => rows.forEach(el => { el.style.transform = ''; el.style.opacity = ''; }) });
+  const segs = this.q('[data-a="seg"]');
+  if (segs.length) A.animate(segs, { opacity: [0, 1], duration: 160, delay: A.stagger(12, { start: 120 }), ease: 'outQuad', onComplete: () => segs.forEach(el => { el.style.opacity = ''; }) });
+  const cards = this.q('[data-a="card"]');
+  if (cards.length && !this._carded) { this._carded = true; A.animate(cards, { opacity: [0, 1], translateY: [40, 0], duration: 600, delay: A.stagger(45, { start: 100 }), ease: 'outBack(1.6)', onComplete: () => cards.forEach(el => { el.style.transform = ''; el.style.opacity = ''; }) }); }
+  const G = 'ABCDEHKMNRSTXZ0123';
+  this.q('[data-a="name"]').forEach(el => { const o = { p: 0 }; A.animate(o, { p: 1, duration: 520, ease: 'linear', onUpdate: () => { const f = el.dataset.v || ''; const k = Math.floor(o.p * f.length); el.textContent = f.slice(0, k) + Array.from(f.slice(k)).map(c => c === ' ' ? ' ' : G[(Math.random() * G.length) | 0]).join(''); }, onComplete: () => { el.textContent = el.dataset.v || ''; } }); });
+}
+flyFx(e, target) {
+  const A = this.A(); const fly = this.q('[data-a="fly"]')[0], to = this.q('[data-a="' + target + '"]')[0];
+  if (!A || !fly || !to) return;
+  const r = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : null;
+  const t = to.getBoundingClientRect();
+  const x0 = r ? r.left + r.width / 2 - 8 : innerWidth / 2, y0 = r ? r.top + r.height / 2 - 8 : innerHeight / 2, x1 = t.left + t.width / 2 - 8, y1 = t.top + t.height / 2 - 8;
+  A.animate(fly, { translateX: [x0, x1], translateY: [{ from: y0, to: Math.min(y0, y1) - 80, duration: 260, ease: 'outQuad' }, { to: y1, duration: 320, ease: 'inQuad' }], rotate: [0, 360], opacity: [{ from: 1, to: 1, duration: 540 }, { to: 0, duration: 60 }], duration: 600, ease: 'inOutQuad', onComplete: () => { A.animate(to, { scale: [{ to: 1.25, duration: 110, ease: 'outQuad' }, { to: 1, duration: 650, ease: 'outElastic(1, .45)' }], onComplete: () => { to.style.transform = ''; } }); } });
+}
+blip(f, len) {
+  if (!this.st().sound) return;
+  try { const C = window.AudioContext || window.webkitAudioContext; this.ac = this.ac || new C(); const ac = this.ac, t = ac.currentTime, L = len || 0.08, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + L); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + L + 0.02); } catch (e) {}
+}
+toast(m) { this.setState({ toast: m }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2000); }
+rot(d) { const s = this.st(); if (s.v !== 0 || this.cur().locked) return; this.blip(d > 0 ? 880 : 740, 0.03); this.setState({ f: (s.f + d + 6) % 6, spin: false }); }
+pick(id) { const s = this.st(); if (id === s.cid) return; this.blip(520, 0.1); this.setState({ cid: id, v: 0, f: 0, spin: true, hk: s.hk + 1 }); }
+lineOf(l, i, v) { const it = l.items[i]; return { cid: l.id, i, v, n: it.n, m: it.m[v], p: it.p, slot: it.slot, who: l.name, img: l.vimg[v] }; }
+addBag(lines, e, label) {
+  const s = this.st(); const bag = s.bag.slice();
+  lines.forEach(x => { const key = x.cid + x.i + x.v + s.size; const ex = bag.find(b => b.key === key); if (ex) ex.q += 1; else bag.push(Object.assign({ key, q: 1, size: s.size }, x)); });
+  try { this.flyFx(e, 'bag'); } catch (x) {}
+  this.blip(660, 0.06); setTimeout(() => this.blip(990, 0.12), 60);
+  this.setState({ bag, ordered: false }); this.toast(label);
+}
+renderVals() {
+  const s = this.st(); const L = this.data(); const c = this.cur();
+  const eur = n => '€' + n;
+  const SL = ['OUTER', 'TOP', 'BOTTOM', 'FEET', 'ACC'];
+  const SC = { OUTER: '#d98e2b', TOP: '#efe8da', BOTTOM: '#c9b48a', FEET: '#e07a6a', ACC: '#c7a3d9' };
+  const v = Math.min(s.v, Math.max(0, c.vars.length - 1));
+  const full = c.items.reduce((a, i) => a + i.p, 0);
+  const varName = c.vars[v] ? c.vars[v][0] : '';
+  const cur = { ch: c.ch, name: c.name, nameUp: c.name.toUpperCase(), codeUp: c.code.toUpperCase(), lookUp: c.look.toUpperCase(), varUp: varName, quote: c.quote, vibe: c.vibe, tags: c.tags, open: !c.locked, locked: !!c.locked, count: c.items.length, fullWas: eur(full), fullNow: eur(Math.round(full * 0.9)) };
+  const rotOK = !c.locked && v === 0;
+  const frames = rotOK ? c.frames.map((src, i) => ({ src, o: i === s.f ? 1 : 0, alt: i === s.f ? c.name + ' in ' + c.look + ', view ' + (i * 60) + ' degrees' : '' })) : [{ src: c.vimg[v] || c.frames[0], o: 1, alt: c.name + ' in ' + c.look + (varName ? ', ' + varName.toLowerCase() + ' colourway' : '') }];
+  const setCount = SL.filter(k => s.set[k]).length;
+  const inSet = i => { const x = s.set[c.items[i].slot]; return !!x && x.cid === c.id && x.i === i && x.v === v; };
+  const items = c.items.map((it, i) => { const on = inSet(i); const occ = s.set[it.slot]; return {
+    slot: it.slot, slotC: SC[it.slot], n: it.n, m: it.m[v], pt: eur(it.p), inSet: on, bd: on ? '#d98e2b' : '#2e2b2a', btnBg: on ? '#8e1f33' : 'rgba(23,21,22,0.8)',
+    btn: on ? '✓ SET' : (occ ? '⇄ SWAP' : '+ SET'), aria: (on ? 'Remove ' : 'Add ') + it.n + (on ? ' from' : ' to') + ' my set',
+    toggle: e => { const set = Object.assign({}, s.set); if (on) { delete set[it.slot]; this.blip(330, 0.06); this.setState({ set }); this.toast('SLOT ' + it.slot + ' CLEARED'); return; } const prev = set[it.slot]; set[it.slot] = { cid: c.id, i, v }; try { this.flyFx(e, 'setbtn'); } catch (x) {} this.blip(880, 0.06); this.setState({ set }); this.toast(prev ? 'SWAPPED ' + it.slot + ' → ' + it.n.toUpperCase() : '+1 ' + it.slot + ' · ' + it.n.toUpperCase()); } }; });
+  const stats = c.stats.map(([k, n]) => ({ k, v: c.locked ? '?' : n, seg: Array.from({ length: 10 }, (_, i) => ({ c: !c.locked && i < n ? (i >= 8 ? '#d98e2b' : '#b23a4e') : '#2e2b2a' })) }));
+  const vars = c.vars.map(([label, sw], i) => ({ label, sw, on: i === v, bg: i === v ? 'rgba(142,31,51,0.45)' : 'rgba(23,21,22,0.8)', bd: i === v ? '#d98e2b' : '#3a3634', sh: i === v ? '0 0 20px rgba(142,31,51,0.6)' : 'none', pick: () => { if (i !== v) { this.blip(600 + i * 120, 0.05); this.setState({ v: i, f: 0, hk: s.hk + 1 }); } } }));
+  const roster = L.map((l, i) => { const on = l.id === c.id; return {
+    name: l.name, num: (i + 1) + ' · CH. ' + l.ch, vibe: l.look, img: l.frames[0], on, cls: on ? 'on' : '', aria: (i + 1) + ': ' + l.name + ', ' + l.look + (l.locked ? ', locked' : ''),
+    bd: on ? '#d98e2b' : '#3a3634', sh: 'none',
+    numC: on ? '#d98e2b' : '#d4ccbe', filter: l.locked ? 'brightness(0.15) drop-shadow(0 0 6px rgba(178,58,78,0.9))' : 'none',
+    tag: l.tag, tagBg: l.tag ? (l.locked ? '#b23a4e' : '#d98e2b') : 'transparent',
+    hover: () => this.blip(1200 + i * 40, 0.02), pick: () => this.pick(l.id) }; });
+  const slots = SL.map(k => { const x = s.set[k]; const l = x && L.find(z => z.id === x.cid); const ln = l ? this.lineOf(l, x.i, x.v) : null; return {
+    slot: k, c: SC[k], bd: ln ? '#3a3634' : '#221f20', n: ln ? ln.n : 'EMPTY', meta: ln ? 'from ' + ln.who + ' · ' + ln.m : 'Pick a ' + k.toLowerCase() + ' piece from any character', pt: ln ? eur(ln.p) : '', img: ln ? ln.img : '', imgD: ln ? 'block' : 'none', empty: !ln,
+    remove: () => { const set = Object.assign({}, s.set); delete set[k]; this.blip(330, 0.05); this.setState({ set }); } }; });
+  const MIX = [
+    { name: 'FIELD × NIGHT', img: 'a/93754a89a1c4c631edfa78063254a91f.webp', set: { OUTER: ['fo', 0], TOP: ['fo', 1], BOTTOM: ['bn', 2], FEET: ['rs', 3] } },
+    { name: 'PITCH × NIGHT SHIFT', img: 'a/e470b51ef9030641dbc4a582116bff32.webp', set: { OUTER: ['cp', 0], TOP: ['cp', 1], BOTTOM: ['ln', 1], FEET: ['dc', 3] } },
+    { name: 'NIGHT × ROOFTOP', img: 'a/fcdfade660b3d25a4ce0d9f250f3ad28.webp', set: { OUTER: ['bn', 0], TOP: ['rs', 1], BOTTOM: ['rs', 2], FEET: ['fo', 3], ACC: ['bn', 4] } }
+  ];
+  const mixHit = MIX.find(m => SL.every(k => { const a = m.set[k], b = s.set[k]; return a ? (b && b.cid === a[0] && b.i === a[1] && b.v === 0) : !b; }));
+  const mixes = MIX.map(m => ({ name: m.name, load: () => { const set = {}; Object.keys(m.set).forEach(k => { set[k] = { cid: m.set[k][0], i: m.set[k][1], v: 0 }; }); this.blip(880, 0.08); this.setState({ set }); this.toast('MIXED LOOK LOADED · ' + m.name); } }));
+  const setLines = SL.filter(k => s.set[k]).map(k => { const x = s.set[k]; return this.lineOf(L.find(z => z.id === x.cid), x.i, x.v); });
+  const who = []; setLines.forEach(x => { if (who.indexOf(x.who) < 0) who.push(x.who); });
+  const bagCount = s.bag.reduce((a, b) => a + b.q, 0), bagSum = s.bag.reduce((a, b) => a + b.p * b.q, 0);
+  const sp = c.spot;
+  return {
+    cur, stats, vars, items, roster, slots, frames,
+    varNote: rotOK ? '360° turnaround on the original colourway.' : 'Front view only: 360° frames exist for the original colourway so far.',
+    hudHint: c.locked ? 'CH. 0 IS LOCKED' : (s.spin ? 'DRAG TO ROTATE' : 'VIEW ' + (s.f * 60) + '° · ' + c.name.toUpperCase()),
+    spot: 'radial-gradient(40% 58% at 50% 52%, rgba(' + sp + ',0.34), rgba(' + sp + ',0.08) 45%, transparent 70%), radial-gradient(80% 40% at 50% 100%, rgba(142,31,51,0.18), transparent 70%)', glow: 'rgba(' + sp + ',0.55)', ghost: c.name.toUpperCase(), dust: this._dust,
+    px: { bg: 'translate(' + (s.mx * -14) + 'px,' + (s.my * -10) + 'px)', ghost: 'translate(' + (s.mx * -30) + 'px,' + (s.my * -8) + 'px)', char: 'perspective(1200px) translate(' + (s.mx * 14) + 'px,' + (s.my * 5) + 'px) rotateY(' + (s.mx * 4) + 'deg)' },
+    onMove: e => { if (this._raf) return; const x = e.clientX, y = e.clientY; this._raf = requestAnimationFrame(() => { this._raf = 0; const w = window.innerWidth || 1, h = window.innerHeight || 1; this.setState({ mx: +((x / w) * 2 - 1).toFixed(3), my: +((y / h) * 2 - 1).toFixed(3) }); }); },
+        imgFilter: c.locked ? 'brightness(0.15) drop-shadow(0 0 2px #b23a4e) drop-shadow(0 0 30px rgba(178,58,78,0.8))' : 'drop-shadow(0 0 32px rgba(' + sp + ',0.45)) drop-shadow(0 24px 24px rgba(0,0,0,0.7))',
+    heroAnim: s.hk % 2 ? 'heroA' : 'heroB',
+    angle: rotOK ? String(s.f * 60).padStart(3, '0') + '°' : 'FRONT',
+    pips: Array.from({ length: 6 }, (_, i) => ({ c: rotOK ? (i === s.f ? '#d98e2b' : '#3a3634') : '#1c1a1b' })),
+    noRot: !rotOK, spinOn: s.spin, spinLabel: s.spin ? '■ STOP SPIN' : '▶ AUTO-SPIN', cursor: rotOK ? (this._drag ? 'grabbing' : 'grab') : 'default',
+    rotL: () => this.rot(-1), rotR: () => this.rot(1),
+    toggleSpin: () => { this.blip(700, 0.05); this.setState({ spin: !s.spin }); },
+    dragStart: e => { if (!rotOK) return; this._drag = { x: e.clientX, acc: 0 }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} if (s.spin) this.setState({ spin: false }); },
+    dragMove: e => { const d = this._drag; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) >= 45) { d.x = e.clientX; this.rot(dx > 0 ? -1 : 1); } },
+    dragEnd: () => { this._drag = null; },
+    sizes: ['XS', 'S', 'M', 'L', 'XL'].map(z => ({ label: z, on: s.size === z, bg: s.size === z ? '#efe8da' : 'rgba(23,21,22,0.8)', fg: s.size === z ? '#070607' : '#efe8da', bd: s.size === z ? '#efe8da' : '#4a4542', pick: () => { this.blip(500, 0.04); this.setState({ size: z }); } })),
+    sizeNow: s.size,
+    buyFull: e => { if (c.locked) return; const lines = c.items.map((_, i) => Object.assign(this.lineOf(c, i, v), { p: Math.round(c.items[i].p * 0.9) })); this.addBag(lines, e, 'FULL SET · ' + c.look.toUpperCase() + ' ' + varName + ' → BAG'); },
+    loadSet: e => { const set = Object.assign({}, s.set); c.items.forEach((it, i) => { set[it.slot] = { cid: c.id, i, v }; }); try { this.flyFx(e, 'setbtn'); } catch (x) {} this.blip(880, 0.08); this.setState({ set }); this.toast(c.name.toUpperCase() + ' LOADED INTO MY SET'); },
+    mixes, mixHas: !!mixHit, mixNone: !mixHit, mixImg: mixHit ? mixHit.img : '', mixMsg: setCount ? 'THIS COMBO ISN’T RENDERED YET' : 'EMPTY LOADOUT', mixTag: mixHit ? 'DRESSED PREVIEW · ' + mixHit.name : (setCount ? 'PREVIEW: RENDER ON DEMAND' : 'PREVIEW'),
+    setCount, setTotal: eur(setLines.reduce((a, x) => a + x.p, 0)), setEmpty: setLines.length === 0,
+    mixNote: who.length > 1 ? 'MIXED SET · ' + who.join(' + ') : (who.length ? 'ALL FROM ' + who[0].toUpperCase() : 'EMPTY LOADOUT'),
+    setToBag: e => { if (!setLines.length) return; this.addBag(setLines, e, 'MY SET → BAG · ' + setLines.length + ' PIECES'); this.setState({ panel: 'bag' }); },
+    showSet: s.panel === 'set', showBag: s.panel === 'bag',
+    openSet: () => { this.blip(600, 0.06); this.setState({ panel: 'set' }); }, openBag: () => { this.blip(600, 0.06); this.setState({ panel: 'bag' }); },
+    closeAll: () => this.setState({ panel: '' }), stop: e => { if (e && e.stopPropagation) e.stopPropagation(); },
+    bagCount, bagTotal: eur(bagSum), bagEmpty: s.bag.length === 0,
+    bagLines: s.bag.map((b, i) => ({ n: b.n, meta: b.who + ' · ' + b.m + ' · ' + b.size + (b.q > 1 ? ' · ×' + b.q : ''), pt: eur(b.p * b.q), remove: () => { const bag = s.bag.slice(); bag.splice(i, 1); this.setState({ bag }); } })),
+    notOrdered: !s.ordered, ordered: s.ordered,
+    placeOrder: () => {
+      if (!s.bag.length) { this.toast('BAG IS EMPTY'); return; }
+      if (this._busy) return;
+      const el = document.getElementById('em'); const email = ((el && el.value) || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { this.toast('ENTER A VALID EMAIL'); if (el) el.focus(); return; }
+      this._busy = true; this.setState({ sending: true });
+      const lines = s.bag.map(b => ({ cid: b.cid, i: b.i, v: b.v, n: b.n, m: b.m, who: b.who, size: b.size, q: b.q, p: b.p }));
+      fetch('api/reserve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, lines, total: s.bag.reduce((a, b) => a + b.p * b.q, 0), cur: 'EUR' }) })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(j => { this.blip(523, 0.1); setTimeout(() => this.blip(784, 0.1), 100); setTimeout(() => this.blip(1046, 0.25), 200); this.setState({ ordered: true, sending: false, ref: j.ref }); })
+        .catch(() => { this.setState({ sending: false }); this.toast('COULD NOT RESERVE · TRY AGAIN'); })
+        .then(() => { this._busy = false; });
+    },
+    sending: !!s.sending, confirmLabel: s.sending ? 'RESERVING…' : 'RESERVE MY PIECES', orderRef: s.ref || '',
+    resetAll: () => this.setState({ bag: [], set: {}, ordered: false, panel: '' }),
+    joinLab: () => { this.blip(700, 0.15); this.setState({ lab: true }); this.toast('YOU’RE ON THE LOOK ZERO LIST'); },
+    labLabel: s.lab ? 'ON THE LIST ✓' : 'JOIN THE UNLOCK LIST',
+    hasToast: !!s.toast, toast: s.toast,
+    soundOn: s.sound, soundLabel: s.sound ? 'SOUND ON' : 'SOUND OFF',
+    toggleSound: () => { this.setState({ sound: !s.sound }); if (!s.sound) setTimeout(() => this.blip(880, 0.08), 30); }
+  };
+}
+}
+
+window.__dcMount(Component);
+</script>
+</body>
+</html>
