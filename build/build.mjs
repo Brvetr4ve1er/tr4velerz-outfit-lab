@@ -70,11 +70,10 @@ const page = `<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>${style}
+@media(max-width:1100px){#app>div{overflow:clip!important}.cols>*:nth-child(2){order:-1}}
 @media(max-width:760px){
 header{flex-wrap:wrap;height:auto!important;padding-bottom:6px!important;gap:8px!important}
 header>[role=status]{display:none}
-#app>div{overflow:clip!important}
-.cols>*:nth-child(2){order:-1}
 .stagebox{height:480px!important}
 header>div[style*="flex: 1"]{flex-basis:100%!important;height:0}
 nav[aria-label=Characters]{position:sticky!important;bottom:0;z-index:6!important;height:132px!important;padding:8px 12px 10px!important;overflow-x:auto;scroll-snap-type:x mandatory;background:rgba(7,6,7,.94);border-top:1px solid #2e2b2a}
