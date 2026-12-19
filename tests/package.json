@@ -1,0 +1,7 @@
+{
+  "name": "tr4velerz-outfit-lab-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node functional-test.mjs" },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}
