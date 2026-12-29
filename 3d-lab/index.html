@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151614">
+<title>TR4VELERZ — Outfit Lab / Drop 01</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div class="shell" id="shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="TR4VELERZ Outfit Lab"><span class="logo"><span></span></span><div>TR4VELERZ<small>OUTFIT LAB</small></div></a>
+    <div class="top-center"><span class="status-dot"></span><span>DROP 01</span><i></i><span data-t="prototype">WARDROBE PROTOTYPE</span></div>
+    <div class="top-actions"><label class="language"><span>◎</span><select aria-label="Language" id="language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label><button class="stash" id="stashBtn"><span class="basket-icon"></span><span data-t="stash">STASH</span><b id="stashCount">0</b></button></div>
+  </header>
+  <main class="lab">
+    <aside class="roster-panel">
+      <div class="eyebrow">TR4 / DROP 01</div>
+      <h2 data-t="roster">THE ROSTER</h2>
+      <p class="aside-note" data-t="rosterNote">Six identities. One wardrobe.</p>
+      <div id="roster" class="roster"></div>
+      <div class="roster-foot"><span class="status-dot"></span><span data-t="twoAvailable">Two worlds available in 3D</span></div>
+    </aside>
+    <section class="stage" aria-label="Interactive 3D wardrobe">
+      <div id="stageScene"></div>
+      <div class="stage-shade"></div><div class="grain"></div>
+      <div class="stage-top"><div><span class="eyebrow">FIELD NOTES / <span id="chapter">01</span></span><div class="world-name" id="worldName">FIELD OLIVE</div></div><div class="live-tag"><span class="status-dot"></span> <span id="rendererStatus">3D • LOADING</span></div></div>
+      <div class="stage-title"><span class="eyebrow" id="characterClass">THE SURVEYOR / 01</span><h1 id="characterName">Idir</h1><span id="characterQuote">Equipped for the long way home.</span></div>
+      <div class="axis"><span>+</span><span></span><span>+</span></div>
+      <div class="stage-bottom"><div class="viewbar"><button id="previous" aria-label="Rotate left">‹</button><div class="dial"><span id="degrees">000°</span><small data-t="drag">DRAG TO ROTATE</small></div><button id="next" aria-label="Rotate right">›</button><span class="view-divider"></span><button id="spin" aria-label="Rotate 360 degrees" data-t="turn">360°</button><button id="zoom" data-t="inspect">INSPECT</button></div><div class="quality"><button id="motion" aria-label="Switch rotation mode">SMOOTH</button><button id="reset" data-t="reset">RESET</button></div></div>
+      <div class="stage-loading" id="loading"><div class="loadmark"></div><span data-t="loading">ASSEMBLING WARDROBE</span><progress id="loadProgress" max="7" value="0"></progress></div>
+      <div class="stage-error" id="stageError" hidden><h2>3D unavailable</h2><p>The wardrobe remains available in illustrated preview.</p><img id="fallback" alt="Character concept" /></div>
+    </section>
+    <aside class="gear-panel">
+      <div class="eyebrow">LOADOUT / <span id="loadoutId">01</span></div>
+      <div class="gear-heading"><h2 data-t="wardrobe">WARDROBE</h2><span class="selected-count" id="selectedCount">04 EQUIPPED</span></div>
+      <div class="tabs" role="tablist" aria-label="Wardrobe mode"><button role="tab" aria-selected="true" id="gearTab" data-tab="gear" data-t="gear">GEAR</button><button role="tab" aria-selected="false" id="detailsTab" data-tab="details" data-t="details">DETAILS</button></div>
+      <div id="gearContent" class="gear-content"></div>
+      <div id="detailsContent" class="details-content" hidden></div>
+      <div class="gear-footer"><div class="sourcing"><span>◇</span><span data-t="sourcing">Concept garments. Availability & prices pending sourcing.</span></div><button class="primary" id="saveLook"><span data-t="save">SAVE LOADOUT</span><span>↗</span></button><p class="note" data-t="local">Saved locally on this device.</p></div>
+    </aside>
+  </main>
+  <footer><span>TR4VELERZ STUDIO <span class="muted">/</span> ALGERIA</span><span data-t="footnote">DESIGN PROTOTYPE • NO ORDERS OR PAYMENTS</span><span class="mono" id="performance">WEBGL 2</span></footer>
+</div>
+<dialog id="stashDialog"><div class="modal-head"><h2 data-t="savedLooks">SAVED LOADOUTS</h2><button id="closeStash" aria-label="Close">×</button></div><div id="stashList"></div><p class="note" data-t="local">Saved locally on this device.</p></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>

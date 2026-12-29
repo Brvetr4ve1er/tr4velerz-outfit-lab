@@ -1,0 +1,72 @@
+[
+  {
+    "path": "source/amar.img",
+    "bytes": 6278146,
+    "sha256": "cc7ac2ea5d56e0c87c92bf2118a429d6660cc72d9517518bf8dcf3b32d5b2564"
+  },
+  {
+    "path": "source/body-original.glb",
+    "bytes": 25434052,
+    "sha256": "49c59fa1c7ae90d6e32269b08fba162bde260014a7b5f03dc4bcfed9903db84a"
+  },
+  {
+    "path": "source/body-ref.img",
+    "bytes": 6186693,
+    "sha256": "2ce2e250ef75ff380bbbf2066f0484b8ee921087cfeeafa8f80644b5f7d5bfc5"
+  },
+  {
+    "path": "source/boots-ref.img",
+    "bytes": 5262574,
+    "sha256": "4708f0e4ffde09d982ae061d873c546ea2f29c0c3d64f562760c00cd2e8998fa"
+  },
+  {
+    "path": "source/coat-art.img",
+    "bytes": 4839519,
+    "sha256": "9a4ec1fdca0151d9415816b45d172d0241eaf8d1681e6ffdfc1870c86967bfaf"
+  },
+  {
+    "path": "source/garment-sheet-original.glb",
+    "bytes": 29631276,
+    "sha256": "7682cdafaba5daa6a74172aa95bbb2c64fcf29bc8154fb9d1fe8ace8f79d63ea"
+  },
+  {
+    "path": "source/idir.img",
+    "bytes": 6234303,
+    "sha256": "b55b2da5bc4bae5d24617c7e143f56e6ed83b98adb3fe4963315abea29754d20"
+  },
+  {
+    "path": "source/massi.img",
+    "bytes": 6281661,
+    "sha256": "c1652b9ebe726c545ad7c1ccedff775141e927e20505e57fd41dd4c1fb1f4122"
+  },
+  {
+    "path": "source/nour.img",
+    "bytes": 6276036,
+    "sha256": "849e6a2bfad30aad96611fe983600fde7f209cf5502501a4deeefb8906a1700b"
+  },
+  {
+    "path": "source/parka-art.img",
+    "bytes": 4914498,
+    "sha256": "bfd5a0a485839e8d0cc1139b94363b11279299fccb980a12bbc68d45fa3f3620"
+  },
+  {
+    "path": "source/parka-original.glb",
+    "bytes": 28290004,
+    "sha256": "8f969f1f7da961547a3d2d01ddf62a2166c1b938c0595072411b94e1a7d055db"
+  },
+  {
+    "path": "source/tiziri.img",
+    "bytes": 6277021,
+    "sha256": "c4f86e1cc9238e6b5113e2c62b68bf0c617cdf5ce05cd7e2e1a6753c85f873f7"
+  },
+  {
+    "path": "source/trousers-art.img",
+    "bytes": 5451362,
+    "sha256": "3121f222faa587c57ac759f277bd4d80ae0b5e7718ba6b4abe41d80739f63c52"
+  },
+  {
+    "path": "source/yanis.img",
+    "bytes": 6230747,
+    "sha256": "e58b26fa87f5bf0a68184aba1db37a81b9a6d96415c7f7801d5c98e426106983"
+  }
+]

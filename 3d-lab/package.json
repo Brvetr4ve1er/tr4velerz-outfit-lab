@@ -1,0 +1,19 @@
+{
+  "name": "tr4velerz-3d-lab",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "prepare:assets": "python3 tools/prepare.py && node tools/optimize.mjs",
+    "test": "node --test tests/catalog.test.mjs",
+    "start": "python3 -m http.server 8765 --directory dist"
+  },
+  "type": "module",
+  "dependencies": {
+    "three": "0.183.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.0.1"
+  },
+  "private": true
+}
