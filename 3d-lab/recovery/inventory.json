@@ -1,0 +1,149 @@
+{
+  "runtimeRoot": "../site/",
+  "runtimeFilesExpected": [
+    "index.html",
+    "style.css",
+    "app.js",
+    "a/body.glb",
+    "a/parka.glb",
+    "a/coat.glb",
+    "a/cargo.glb",
+    "a/denim.glb",
+    "a/boots.glb",
+    "a/sheet.webp",
+    "a/sheet_n.webp",
+    "a/body.webp",
+    "a/body_n.webp",
+    "a/parka.webp",
+    "a/parka_n.webp"
+  ],
+  "sourceModels": [
+    {
+      "name": "garment-sheet",
+      "input": "model-inputs/garment-sheet",
+      "bytes": 29631276,
+      "vertices": 299064,
+      "triangles": 498640
+    },
+    {
+      "name": "body",
+      "input": "model-inputs/body",
+      "bytes": 25434052,
+      "vertices": 276602,
+      "triangles": 500000
+    },
+    {
+      "name": "parka",
+      "input": "model-inputs/parka",
+      "bytes": 28290004,
+      "vertices": 290840,
+      "triangles": 500008
+    }
+  ],
+  "referenceCopies": [
+    {
+      "path": "references/paint/trousers.jpg",
+      "bytes": 97712,
+      "width": 1024,
+      "height": 572,
+      "sourceWidth": 2752,
+      "sourceHeight": 1536
+    },
+    {
+      "path": "references/paint/coat.jpg",
+      "bytes": 65832,
+      "width": 1024,
+      "height": 572,
+      "sourceWidth": 2752,
+      "sourceHeight": 1536
+    },
+    {
+      "path": "references/guides/trousers.jpg",
+      "bytes": 85023,
+      "width": 1024,
+      "height": 572,
+      "sourceWidth": 2752,
+      "sourceHeight": 1536
+    },
+    {
+      "path": "references/guides/coat.jpg",
+      "bytes": 58521,
+      "width": 1024,
+      "height": 572,
+      "sourceWidth": 2752,
+      "sourceHeight": 1536
+    },
+    {
+      "path": "references/paint/parka.jpg",
+      "bytes": 71369,
+      "width": 1024,
+      "height": 572,
+      "sourceWidth": 2752,
+      "sourceHeight": 1536
+    },
+    {
+      "path": "references/guides/parka.jpg",
+      "bytes": 51427,
+      "width": 1024,
+      "height": 572,
+      "sourceWidth": 2752,
+      "sourceHeight": 1536
+    },
+    {
+      "path": "references/model-inputs/garment-sheet.jpg",
+      "bytes": 55492,
+      "width": 1024,
+      "height": 459,
+      "sourceWidth": 2680,
+      "sourceHeight": 1200
+    },
+    {
+      "path": "references/model-inputs/cargo.jpg",
+      "bytes": 23836,
+      "width": 447,
+      "height": 800,
+      "sourceWidth": 768,
+      "sourceHeight": 1376
+    },
+    {
+      "path": "references/model-inputs/coat.jpg",
+      "bytes": 26115,
+      "width": 447,
+      "height": 800,
+      "sourceWidth": 768,
+      "sourceHeight": 1376
+    },
+    {
+      "path": "references/model-inputs/boots.jpg",
+      "bytes": 8523,
+      "width": 447,
+      "height": 800,
+      "sourceWidth": 768,
+      "sourceHeight": 1376
+    },
+    {
+      "path": "references/model-inputs/denim.jpg",
+      "bytes": 25683,
+      "width": 447,
+      "height": 800,
+      "sourceWidth": 768,
+      "sourceHeight": 1376
+    },
+    {
+      "path": "references/model-inputs/parka.jpg",
+      "bytes": 38639,
+      "width": 447,
+      "height": 800,
+      "sourceWidth": 768,
+      "sourceHeight": 1376
+    },
+    {
+      "path": "references/model-inputs/body.jpg",
+      "bytes": 34429,
+      "width": 447,
+      "height": 800,
+      "sourceWidth": 768,
+      "sourceHeight": 1376
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+import * as THREE from 'three/webgpu';
+import { attribute, Fn, If, screenUV, floor, cameraPosition, color, exp, instanceIndex, normalize, positionGeometry, vec2, float, mix, mx_noise_float, normalLocal, positionLocal, positionWorld, smoothstep, step, texture, uniform, uv, vec3, transformNormalToView, sin, cos, max, sign, luminance, abs, dot, hash, output, vec4 } from 'three/tsl';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ---------- What can be worn. Add a line here to add a garment. ----------
+const GEAR = [
+  { id: 'parka', short: 'Parka', slot: 'Outer', name: 'Waxed hooded parka', from: 'Idir', files: 'parka', wrapped: 0.085, hand: [0.06, 0], focusY: 1.2, note: 'Waxed shell, burgundy lining, brass snaps. Turn it for the hood and quilted elbows.',
+    recolour: 'olive', colours: [['Olive', '#4c4d38'], ['Graphite', '#3b3d40'], ['Sand', '#a58f68']] },
+  { id: 'coat', short: 'Coach coat', slot: 'Outer', name: 'Coach coat, sleeve blocks', from: 'Nour', files: 'coat', wrapped: 0.052, hand: [0.075, -0.1], map: 'sheet', focusY: 1.2, note: 'Burgundy shell, cream sleeve blocks, quilted plum lining. Turn it for the half belt.',
+    recolour: 'wine', colours: [['Burgundy', '#5a1a28'], ['Olive', '#4c4d38'], ['Black', '#1b1b1d']] },
+  { id: 'roll', short: 'Roll-neck', slot: 'Top', name: 'Rib roll-neck', from: 'Idir', paint: true, focusY: 1.38, note: 'Fine vertical rib, tall collar.',
+    colours: [['Black', '#141416'], ['Burgundy', '#4d1220'], ['Cream', '#c9bda4']] },
+  { id: 'cargo', short: 'Cargo', slot: 'Bottom', name: 'Strapped cargo trouser', from: 'Idir', files: 'cargo', wrapped: 0.023, map: 'sheet', focusY: 0.62, note: 'Snapped side pockets, cream drawcords, shaped knees, gathered at the ankle.',
+    recolour: 'dark', colours: [['Black', '#29292d'], ['Olive', '#45472f']] },
+  { id: 'denim', short: 'Frayed denim', slot: 'Bottom', name: 'Frayed-seam wide denim', from: 'Nour', files: 'denim', wrapped: 1, map: 'sheet', focusY: 0.62, note: 'Raw seams that wrap the leg, copper rivets, amber chain.',
+    colours: [['Washed black', '#3a3a3d']] },
+  { id: 'boots', short: 'Lug boots', slot: 'Feet', name: 'Lug-sole boot', from: 'Idir', files: 'boots', map: 'sheet', focusY: 0.2, note: 'Cream toe and collar on a thick black sole.',
